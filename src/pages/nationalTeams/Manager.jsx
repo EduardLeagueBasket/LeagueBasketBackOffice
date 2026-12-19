@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { ClipLoader } from 'react-spinners';
 import Swal from 'sweetalert2';
-import { adminPath, apiGet, apiPost } from '../../api/api';
+import { adminPath, apiGet, apiPatch, apiPost } from '../../api/api';
+import BrandColorFields, { brandColorPayload } from '../../components/Brand/BrandColorFields';
 import { formatErrorForDisplay } from '../../utils/apiErrorMessage';
 import { getCatalogCountries } from '../../store/catalogCountriesSlice';
 
@@ -15,6 +16,12 @@ export default function NationalTeamManagerHome() {
   const [team, setTeam] = useState(null);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
+  const [savingColors, setSavingColors] = useState(false);
+  const [colors, setColors] = useState({
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
+  });
   const [form, setForm] = useState({
     name: '',
     countryId: '',
@@ -40,6 +47,13 @@ export default function NationalTeamManagerHome() {
       try {
         const resp = await apiGet(adminPath('/national-teams/teams/me'));
         setTeam(resp?.id ? resp : null);
+        if (resp?.id) {
+          setColors({
+            primaryColor: resp.primaryColor || '',
+            primaryColorDark: resp.primaryColorDark || '',
+            onPrimaryColor: resp.onPrimaryColor || '',
+          });
+        }
       } catch (err) {
         const msg = formatErrorForDisplay(err);
         setError(msg);
@@ -62,6 +76,7 @@ export default function NationalTeamManagerHome() {
         category: form.category,
         type: isRegionalManager ? 'regional' : 'national_team',
         ...(isRegionalManager ? { region: form.region.trim() } : {}),
+        ...brandColorPayload(colors),
       };
 
       const created = await apiPost(adminPath('/national-teams/teams/me'), payload);
@@ -198,6 +213,17 @@ export default function NationalTeamManagerHome() {
                     )}
                   </div>
 
+                  <div className="mt-3">
+                    <BrandColorFields
+                      primaryColor={colors.primaryColor}
+                      primaryColorDark={colors.primaryColorDark}
+                      onPrimaryColor={colors.onPrimaryColor}
+                      disabled={creating}
+                      onChange={setColors}
+                      hint="Opcional. El aficionado los ve al elegir esta selección en la app."
+                    />
+                  </div>
+
                   <button
                     type="button"
                     className="btn btn-primary mt-3"
@@ -215,6 +241,7 @@ export default function NationalTeamManagerHome() {
               )}
             </>
           ) : (
+            <>
             <div className="d-flex align-items-center justify-content-between w-100">
               <div className="d-flex align-items-center gap-3">
                 {team.logo ? (
@@ -249,6 +276,44 @@ export default function NationalTeamManagerHome() {
                 </div>
               </div>
             </div>
+
+            <div className="mt-4">
+              <BrandColorFields
+                primaryColor={colors.primaryColor}
+                primaryColorDark={colors.primaryColorDark}
+                onPrimaryColor={colors.onPrimaryColor}
+                disabled={savingColors}
+                onChange={setColors}
+                hint="Opcional. Rojo con letras blancas, por ejemplo. Hay que volver a elegir el equipo en la app para ver el cambio."
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={savingColors}
+                onClick={async () => {
+                  setSavingColors(true);
+                  try {
+                    const saved = await apiPatch(
+                      adminPath('/national-teams/teams/me'),
+                      brandColorPayload(colors),
+                    );
+                    setTeam(saved);
+                    Swal.fire({ icon: 'success', title: 'Colores guardados' });
+                  } catch (err) {
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Error',
+                      text: formatErrorForDisplay(err),
+                    });
+                  } finally {
+                    setSavingColors(false);
+                  }
+                }}
+              >
+                {savingColors ? 'Guardando…' : 'Guardar colores'}
+              </button>
+            </div>
+            </>
           )}
         </div>
       </div>

@@ -9,6 +9,7 @@ import { uploadLogo } from '../../store/uploads/uploadLogoSlice';
 import { getCatalogCountries } from '../../store/catalogCountriesSlice';
 import { getCompetitions } from '../../store/competitionsSlice';
 import { getUsers } from '../../store/usersSlice';
+import BrandColorFields, { brandColorPayload } from '../../components/Brand/BrandColorFields';
 
 export default function AddNationalTeam() {
   const dispatch = useDispatch();
@@ -32,6 +33,9 @@ export default function AddNationalTeam() {
     managerUserId: '',
     type: 'national_team',
     region: '',
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
   });
 
   useEffect(() => {
@@ -180,6 +184,7 @@ export default function AddNationalTeam() {
         managerUserId: formData.managerUserId || undefined,
         type: formData.type,
         region: formData.type === 'regional' ? formData.region.trim() : undefined,
+        ...brandColorPayload(formData),
       };
 
       await dispatch(createNationalTeam(payload)).unwrap();
@@ -203,6 +208,9 @@ export default function AddNationalTeam() {
           managerUserId: '',
           type: 'national_team',
           region: '',
+          primaryColor: '',
+          primaryColorDark: '',
+          onPrimaryColor: '',
         });
         setLogoFile(null);
         if (logoPreviewUrl?.startsWith('blob:')) URL.revokeObjectURL(logoPreviewUrl);
@@ -240,6 +248,9 @@ export default function AddNationalTeam() {
       managerUserId: '',
       type: 'national_team',
       region: '',
+      primaryColor: '',
+      primaryColorDark: '',
+      onPrimaryColor: '',
     });
     setLogoFile(null);
     if (logoPreviewUrl?.startsWith('blob:')) URL.revokeObjectURL(logoPreviewUrl);
@@ -444,6 +455,15 @@ export default function AddNationalTeam() {
                   : 'Este usuario será quien administre publicaciones, feed, juegos, souvenirs, etc. de esta selección.'}
               </small>
             </div>
+
+            <BrandColorFields
+              primaryColor={formData.primaryColor}
+              primaryColorDark={formData.primaryColorDark}
+              onPrimaryColor={formData.onPrimaryColor}
+              disabled={isSubmitting}
+              hint="Opcional. En la app se aplica al elegir esta selección o este equipo regional. Si lo dejas vacío, sigue el azul de League Basket."
+              onChange={(colors) => setFormData((prev) => ({ ...prev, ...colors }))}
+            />
 
             {(logoPreviewUrl || formData.logo) && (
               <div className="mb-3">

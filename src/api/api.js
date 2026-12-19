@@ -6,7 +6,7 @@ import axios from 'axios';
   ? `${process.env.REACT_APP_API_URL.replace(/\/$/, '')}/api`
   : 'http://localhost:3000/api';*/
 const BASE_URL = window.location.hostname === 'localhost'
-  ? 'http://localhost:3000/api'
+  ? `${process.env.REACT_APP_API_URL}/api`
   : 'https://api-go-94442686231.us-central1.run.app/api';
 
 const axiosInstance = axios.create({

@@ -10,6 +10,7 @@ import { uploadLogo } from '../../store/uploads/uploadLogoSlice';
 import { getCatalogCountries } from '../../store/catalogCountriesSlice';
 import { getCompetitions } from '../../store/competitionsSlice';
 import { getUsers } from '../../store/usersSlice';
+import BrandColorFields, { brandColorPayload } from '../../components/Brand/BrandColorFields';
 
 export default function EditNationalTeam() {
   const dispatch = useDispatch();
@@ -36,6 +37,9 @@ export default function EditNationalTeam() {
     managerUserId: '',
     type: 'national_team',
     region: '',
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
   });
 
   const managerUsers = users.filter((u) =>
@@ -83,6 +87,9 @@ export default function EditNationalTeam() {
         managerUserId: nationalTeam.managerUserId || '',
         type: nationalTeam.type || 'national_team',
         region: nationalTeam.region || '',
+        primaryColor: nationalTeam.primaryColor || '',
+        primaryColorDark: nationalTeam.primaryColorDark || '',
+        onPrimaryColor: nationalTeam.onPrimaryColor || '',
       });
     }
   }, [nationalTeam, countries]);
@@ -223,6 +230,7 @@ export default function EditNationalTeam() {
         managerUserId: formData.managerUserId || undefined,
         type: formData.type,
         region: formData.type === 'regional' ? formData.region.trim() : null,
+        ...brandColorPayload(formData),
       };
 
       await dispatch(updateNationalTeam({ id, data: payload })).unwrap();
@@ -469,6 +477,15 @@ export default function EditNationalTeam() {
               </select>
               {errors.managerUserId && <div className="invalid-feedback">{errors.managerUserId}</div>}
             </div>
+
+            <BrandColorFields
+              primaryColor={formData.primaryColor}
+              primaryColorDark={formData.primaryColorDark}
+              onPrimaryColor={formData.onPrimaryColor}
+              disabled={isSubmitting}
+              hint="Opcional. En la app se aplica al volver a elegir esta selección o este equipo regional."
+              onChange={(colors) => setFormData((prev) => ({ ...prev, ...colors }))}
+            />
 
             {(logoPreviewUrl || formData.logo) && (
               <div className="mb-3">

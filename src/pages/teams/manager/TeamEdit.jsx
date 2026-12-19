@@ -4,6 +4,7 @@ import { ClipLoader } from 'react-spinners';
 import Swal from 'sweetalert2';
 import ButtonNavigation from '../../../components/Button/ButtonNavigation';
 import { getTeamByManager, updateTeam } from '../../../store/teams/getTeamSlice';
+import BrandColorFields, { appendBrandColors } from '../../../components/Brand/BrandColorFields';
 
 const TeamManagerEdit = () => {
   const dispatch = useDispatch();
@@ -12,7 +13,12 @@ const TeamManagerEdit = () => {
   const { user: currentUser } = useSelector((state) => state.auth);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({ name: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
+  });
 
   /** Logo nuevo (solo se sube al guardar; el backend envía a Cloudinary). */
   const [logoFile, setLogoFile] = useState(null);
@@ -25,9 +31,14 @@ const TeamManagerEdit = () => {
 
   useEffect(() => {
     if (team?.id) {
-      setFormData({ name: team.name || '' });
+      setFormData({
+        name: team.name || '',
+        primaryColor: team.primaryColor || '',
+        primaryColorDark: team.primaryColorDark || '',
+        onPrimaryColor: team.onPrimaryColor || '',
+      });
     }
-  }, [team?.id, team?.name]);
+  }, [team?.id, team?.name, team?.primaryColor, team?.primaryColorDark, team?.onPrimaryColor]);
 
   useEffect(() => {
     return () => {
@@ -71,7 +82,12 @@ const TeamManagerEdit = () => {
   };
 
   const handleCancel = () => {
-    setFormData({ name: team.name || '' });
+    setFormData({
+      name: team.name || '',
+      primaryColor: team.primaryColor || '',
+      primaryColorDark: team.primaryColorDark || '',
+      onPrimaryColor: team.onPrimaryColor || '',
+    });
     resetLogoPick();
     setIsEditing(false);
   };
@@ -97,6 +113,7 @@ const TeamManagerEdit = () => {
       if (logoFile) {
         fd.append('file', logoFile);
       }
+      appendBrandColors(fd, formData);
 
       await dispatch(updateTeam({ teamId: team.id, formData: fd })).unwrap();
 
@@ -205,6 +222,15 @@ const TeamManagerEdit = () => {
                 maxLength={80}
               />
             </div>
+
+            <BrandColorFields
+              primaryColor={formData.primaryColor}
+              primaryColorDark={formData.primaryColorDark}
+              onPrimaryColor={formData.onPrimaryColor}
+              disabled={!isEditing || loading}
+              hint="Opcional, igual que el logo. Rojo con letras blancas, por ejemplo. En la ficha del equipo la app pinta la barra y el menú. El inicio de la liga sigue en azul."
+              onChange={(colors) => setFormData((prev) => ({ ...prev, ...colors }))}
+            />
 
             {isEditing && (
               <div className="mb-3">

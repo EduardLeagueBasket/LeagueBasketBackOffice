@@ -7,6 +7,7 @@ import { getUsers } from '../../store/usersSlice';
 import { createTeam } from '../../store/teams/createTeamSlice';
 import { getTeams } from '../../store/teams/listTeamsSlice';
 import { getCompetitions } from '../../store/competitionsSlice';
+import BrandColorFields, { appendBrandColors } from '../../components/Brand/BrandColorFields';
 
 const AddTeam = () => {
   const dispatch = useDispatch();
@@ -31,6 +32,9 @@ const AddTeam = () => {
     managerUserId: '',
     isActive: true,
     sellsTickets: false,
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
   });
 
   /** Archivo local; la subida a Cloudinary ocurre solo al crear el equipo en el backend. */
@@ -161,6 +165,7 @@ const AddTeam = () => {
       if (logoFile) {
         fd.append('file', logoFile);
       }
+      appendBrandColors(fd, formData);
 
       await dispatch(createTeam(fd)).unwrap();
       dispatch(getTeams());
@@ -176,6 +181,9 @@ const AddTeam = () => {
           managerUserId: '',
           isActive: true,
           sellsTickets: false,
+          primaryColor: '',
+          primaryColorDark: '',
+          onPrimaryColor: '',
         });
         setErrors({});
         setLogoFile(null);
@@ -298,6 +306,15 @@ const AddTeam = () => {
                 El archivo se sube al crear el equipo; no se guarda en la nube hasta enviar el formulario.
               </small>
             </div>
+
+            <BrandColorFields
+              primaryColor={formData.primaryColor}
+              primaryColorDark={formData.primaryColorDark}
+              onPrimaryColor={formData.onPrimaryColor}
+              disabled={isSubmitting}
+              hint="Opcional, igual que el logo. En la ficha de este equipo la app usa el color en la barra y el menú. El inicio de la liga sigue en azul de League Basket."
+              onChange={(colors) => setFormData((prev) => ({ ...prev, ...colors }))}
+            />
 
             <div className="mb-3">
               <label className="form-label">Gerente de Equipo *</label>

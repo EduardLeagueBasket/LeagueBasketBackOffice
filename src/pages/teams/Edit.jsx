@@ -7,6 +7,7 @@ import ButtonNavigation from '../../components/Button/ButtonNavigation';
 import { getTeamById, updateTeam } from '../../store/teams/getTeamSlice';
 import { getTeams } from '../../store/teams/listTeamsSlice';
 import { getCompetitions } from '../../store/competitionsSlice';
+import BrandColorFields, { appendBrandColors } from '../../components/Brand/BrandColorFields';
 
 const EditTeam = () => {
   const dispatch = useDispatch();
@@ -30,6 +31,9 @@ const EditTeam = () => {
     competitionId: '',
     isActive: true,
     sellsTickets: false,
+    primaryColor: '',
+    primaryColorDark: '',
+    onPrimaryColor: '',
   });
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreviewBlob, setLogoPreviewBlob] = useState('');
@@ -52,9 +56,12 @@ const EditTeam = () => {
         competitionId: team.competitionId || '',
         isActive: team.isActive !== false,
         sellsTickets: Boolean(team.sellsTickets),
+        primaryColor: team.primaryColor || '',
+        primaryColorDark: team.primaryColorDark || '',
+        onPrimaryColor: team.onPrimaryColor || '',
       });
     }
-  }, [team?.id, team?.name, team?.competitionId, team?.isActive, team?.sellsTickets]);
+  }, [team?.id, team?.name, team?.competitionId, team?.isActive, team?.sellsTickets, team?.primaryColor, team?.primaryColorDark, team?.onPrimaryColor]);
 
   useEffect(() => {
     return () => {
@@ -126,6 +133,7 @@ const EditTeam = () => {
       if (logoFile) {
         fd.append('file', logoFile);
       }
+      appendBrandColors(fd, formData);
 
       await dispatch(updateTeam({ teamId: team.id, formData: fd })).unwrap();
       dispatch(getTeams());
@@ -261,6 +269,15 @@ const EditTeam = () => {
                 disabled={isSubmitting}
               />
             </div>
+
+            <BrandColorFields
+              primaryColor={formData.primaryColor}
+              primaryColorDark={formData.primaryColorDark}
+              onPrimaryColor={formData.onPrimaryColor}
+              disabled={isSubmitting}
+              hint="Opcional. En la ficha de este equipo la app usa el color en la barra y el menú. El inicio de la liga sigue en azul de League Basket."
+              onChange={(colors) => setFormData((prev) => ({ ...prev, ...colors }))}
+            />
 
             <div className="mb-3">
               <div className="form-check form-switch">
